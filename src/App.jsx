@@ -5,79 +5,68 @@ import Dashboard from './pages/Dashboard';
 import RecordsList from './pages/RecordsList';
 import ReportItem from './pages/ReportItem';
 import logo from './images/logo.png';
-
-const VIEWS = [
-  { id: 'dashboard', label: 'Dashboard' },
-  { id: 'records', label: 'Records List' },
-  { id: 'report', label: 'Report Item' },
-];
+import NotificationBell from './components/NotificationBell';
+import './index.css';
 
 function App() {
   const [session, setSession] = useState(null);
-  const [currentView, setCurrentView] = useState('dashboard');
-  const [loading, setLoading] = useState(true);
+  const [view, setView] = useState('dashboard');
+  const [refreshKey, setRefreshKey] = useState(0);
 
   useEffect(() => {
-    supabase.auth.getSession().then(({ data: { session } }) => {
-      setSession(session);
-      setLoading(false);
-    });
-
-    const {
-      data: { subscription },
-    } = supabase.auth.onAuthStateChange((_event, session) => {
-      setSession(session);
-    });
-
+    supabase.auth.getSession().then(({ data: { session } }) => setSession(session));
+    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, session) => setSession(session));
     return () => subscription.unsubscribe();
   }, []);
 
-  const handleLogout = async () => {
-    await supabase.auth.signOut();
-    setSession(null);
-    setCurrentView('dashboard');
-  };
-
-  if (loading) {
-    return <p className="loading">Loading...</p>;
-  }
-
-  if (!session) {
-    return <AuthForm />;
-  }
+  if (!session) return <AuthForm onAuthenticated={() => setView('dashboard')} />;
 
   return (
-    <div className="app-shell">
-      <header className="app-header">
-        <div className="logo1">
-          <img src={logo} alt="CSU logo" className="logo" />
-          <h1>CSU Lost &amp; Found</h1>
-        </div>
+    <>
+      <div className="liquid-bg">
+        <div className="liquid-blob b1"></div>
+        <div className="liquid-blob b2"></div>
+        <div className="liquid-blob b3"></div>
+      </div>
+      
+      <div style={{ maxWidth: '1200px', margin: '0 auto', padding: '1rem' }}>
+        <nav className="navbar glass">
+          {/* Brand */}
+          <div className="nav-brand">
+            <img src={logo} alt="CSU Logo" style={{ height: '35px', width: 'auto' }} />
+            <span>CSU Lost & Found</span>
+          </div>
+          
+          {/* Navigation Links */}
+          <div className="nav-links">
+            <a href="#" onClick={() => setView('dashboard')} className={view === 'dashboard' ? 'active' : ''}>Dashboard</a>
+            <a href="#" onClick={() => setView('records')} className={view === 'records' ? 'active' : ''}>Records</a>
+            
+            {/* Highlighted Report Button */}
+            <button 
+              className="btn btn-primary btn-sm" 
+              onClick={() => setView('report')} 
+              style={{ marginLeft: '10px' }}
+            >
+              + Report Item
+            </button>
+          </div>
 
-        <div className="user-box">
-          <span className="muted">{session.user.email}</span>
-          <button onClick={handleLogout}>Log Out</button>
-        </div>
-      </header>
+          {/* User Profile & Logout */}
+          <div className="nav-user">
+            <NotificationBell userId={session.user.id} onOpenNotification={() => setView('records')} />
+            <span>{session.user.email}</span>
+            <button className="btn btn-secondary btn-sm" onClick={() => supabase.auth.signOut()}>Log Out</button>
+          </div>
+        </nav>
 
-      <nav className="app-nav">
-        {VIEWS.map((v) => (
-          <button
-            key={v.id}
-            className={`nav-btn ${currentView === v.id ? 'active' : ''}`}
-            onClick={() => setCurrentView(v.id)}
-          >
-            {v.label}
-          </button>
-        ))}
-      </nav>
-
-      <main className="card">
-        {currentView === 'dashboard' && <Dashboard onNavigate={setCurrentView} />}
-        {currentView === 'records' && <RecordsList userId={session.user.id} />}
-        {currentView === 'report' && <ReportItem onNavigate={setCurrentView} />}
-      </main>
-    </div>
+        <main style={{ marginTop: '1.5rem' }}>
+          {view === 'dashboard' && <Dashboard key={refreshKey} session={session} onNavigate={setView} />}
+          {view === 'records' && <RecordsList key={refreshKey} session={session} />}
+          {view === 'report' && <ReportItem session={session} onSuccess={() => setRefreshKey(k => k + 1)} setView={setView} />}
+        </main>
+      </div>
+    </>
   );
 }
 

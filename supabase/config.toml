@@ -1,0 +1,6 @@
+project_id = "it109_emfv1"
+
+[functions.on-new-record]
+enabled = true
+verify_jwt = false
+entrypoint = "./functions/on-new-record/index.ts"

@@ -1,234 +1,219 @@
 import { useState } from 'react';
 import { supabase } from '../lib/supabase';
+import { friendly } from '../lib/errors';
 import logo from '../images/logo.png';
 
-function mapAuthError(error) {
-  /* Validation error mapping from Supabase to UI */
-  const msg = (error?.message || '').toLowerCase();
-
-  if (error?.status === 429 || msg.includes('rate limit')) {
-    return {
-      field: 'form',
-      message: 'Too many sign-ups in a short time. Wait a while and try again.'
-    };
-  }
-
-  if (msg.includes('already registered') || msg.includes('already been registered')) {
-    return {
-      field: 'email',
-      message: 'This email is already registered. Please login instead.'
-    };
-  }
-
-  if (msg.includes('email not confirmed')) {
-    return {
-      field: 'email',
-      message: 'Please confirm your email first. Check your inbox or spam folder.'
-    };
-  }
-
-  if (msg.includes('invalid email') || msg.includes('unable to validate email')) {
-    return {
-      field: 'email',
-      message: 'Please enter a valid email address.'
-    };
-  }
-
-  if (msg.includes('invalid login credentials')) {
-    return {
-      field: 'form',
-      message: 'Incorrect email or password. Please try again.'
-    };
-  }
-
-  if (msg.includes('password')) {
-    return {
-      field: 'password',
-      message: 'Incorrect password.'
-    };
-  }
-
-  if (msg.includes('failed to fetch') || msg.includes('network')) {
-    return {
-      field: 'form',
-      message: 'Check your internet connection.'
-    };
-  }
-
-  return {
-    field: 'form',
-    message: error?.message || 'Something went wrong. Please try again.'
-  };
-}
-
-export default function AuthForm() {
+export default function AuthForm({ onAuthenticated }) {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isSignUp, setIsSignUp] = useState(false);
-  const [errors, setErrors] = useState({
-    email: '',
-    password: '',
-    form: ''
-  });
-  const [info, setInfo] = useState('');
-  const [submitting, setSubmitting] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [touched, setTouched] = useState({});
+  const [submitted, setSubmitted] = useState(false);
+  const [formError, setFormError] = useState('');
+  const [successMessage, setSuccessMessage] = useState('');
+  const [emailErrorOverride, setEmailErrorOverride] = useState('');
 
-  const clearMessages = () => {
-    setErrors({ email: '', password: '', form: '' });
-    setInfo('');
-  };
+  const emailError = emailErrorOverride || ((touched.email || submitted)
+    ? (!email.trim()
+        ? 'Enter your email address.'
+        : !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim())
+          ? 'Enter a valid email address.'
+          : '')
+    : '');
 
-  const showError = (error) => {
-    const { field, message } = mapAuthError(error);
-    setErrors({
-      email: '',
-      password: '',
-      form: '',
-      [field]: message
-    });
-  };
-
-  const switchMode = () => {
-    setIsSignUp(!isSignUp);
-    clearMessages();
-  };
+  const passwordError = (touched.password || submitted)
+    ? (!password
+        ? 'Enter your password.'
+        : isSignUp && password.length < 8
+          ? 'Password must be at least 8 characters.'
+          : '')
+    : '';
 
   const handleAuth = async (e) => {
     e.preventDefault();
+    setSubmitted(true);
+    setFormError('');
+    setSuccessMessage('');
 
-    if (submitting) return;
-
-    clearMessages();
-
-    // Check each field BEFORE calling Supabase
-    const next = { email: '', password: '', form: '' };
-
-    if (!email.trim()) {
-      next.email = 'Email is required.';
-    }
-
-    if (!password) {
-      next.password = 'Password is required.';
-    } else if (isSignUp && password.length < 6) {
-      next.password = 'Password must be at least 6 characters.';
-    }
-
-    if (next.email || next.password) {
-      setErrors(next);
+    if (
+      !email.trim() ||
+      !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email.trim()) ||
+      !password ||
+      (isSignUp && password.length < 8)
+    ) {
       return;
     }
 
-    setSubmitting(true);
-
+    setBusy(true);
     try {
       if (isSignUp) {
         const { data, error } = await supabase.auth.signUp({
           email: email.trim(),
           password
         });
+        if (error) throw error;
 
-        if (error) return showError(error);
-
-        if (data.user && data.user.identities?.length === 0) {
-          return setErrors({
-            email: 'This email is already registered.',
-            password: '',
-            form: ''
-          });
+        if (data.user?.identities?.length === 0) {
+          setEmailErrorOverride('An account with this email already exists.');
+          return;
         }
 
-        if (data.session) return;
-
-        setInfo(
-          `Account created! We sent a confirmation link to ${email.trim()}. Confirm it, then log in.`
+        // Norynne's requested exact success message
+        setSuccessMessage(
+          'Your account has been successfully created! Please check your Gmail inbox for the confirmation email.'
         );
 
-        setPassword('');
         setIsSignUp(false);
-
+        setPassword('');
+        setTouched({});
+        setSubmitted(false);
+        setEmailErrorOverride('');
       } else {
         const { error } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password
         });
-
-        if (error) showError(error);
+        if (error) throw error;
+        if (onAuthenticated) onAuthenticated();
       }
-
     } catch (err) {
-      showError(err);
+      console.error(err);
+      if (
+        isSignUp &&
+        /already (registered|exists)|user already/i.test(err.message || '')
+      ) {
+        setEmailErrorOverride('An account with this email already exists.');
+      } else {
+        setFormError(friendly(err));
+      }
     } finally {
-      setSubmitting(false);
+      setBusy(false);
     }
   };
 
   return (
-    <div className="auth-wrap">
-      <div className="card">
+    <div style={{ display: 'flex', justifyContent: 'center', alignItems: 'center', height: '100vh', padding: '1rem' }}>
+      <div className="glass" style={{ width: '100%', maxWidth: '400px', padding: '2.5rem', textAlign: 'center' }}>
+        <img src={logo} alt="CSU Logo" style={{ height: '80px', marginBottom: '1rem', objectFit: 'contain' }} />
 
-        <img src={logo} alt="CSU logo" className="logo" />
-        <h2>{isSignUp ? 'Create an Account' : 'Login'}</h2>
-
-        {info && (
-          <p className="alert alert-info">{info}</p>
-        )}
+        <h2 style={{ marginBottom: '1.5rem' }}>
+          {isSignUp ? 'Create Account' : 'Welcome Back'}
+        </h2>
 
         <form onSubmit={handleAuth} noValidate>
+          <div className="form-group">
+            <label htmlFor="auth-email">Email Address</label>
+            <input
+              id="auth-email"
+              type="email"
+              placeholder="you@example.com"
+              value={email}
+              onChange={e => {
+                setEmail(e.target.value);
+                setEmailErrorOverride('');
+                setFormError('');
+              }}
+              onBlur={() => setTouched(t => ({ ...t, email: true }))}
+              aria-invalid={Boolean(emailError)}
+              aria-describedby={emailError ? 'auth-email-error' : undefined}
+              className={emailError ? 'input-invalid' : ''}
+            />
+            {emailError && (
+              <p className="field-error" id="auth-email-error">
+                {emailError}
+              </p>
+            )}
+          </div>
 
-          {/* Email input field */}
-          <label className="field-label" htmlFor="email">
-            Email
-          </label>
+          <div className="form-group" style={{ textAlign: 'left' }}>
+            <label htmlFor="auth-password">Password</label>
+            <div style={{ position: 'relative' }}>
+              <input
+                id="auth-password"
+                type={showPassword ? 'text' : 'password'}
+                placeholder=""
+                value={password}
+                onChange={e => {
+                  setPassword(e.target.value);
+                  setTouched(t => ({ ...t, password: true }));
+                  setFormError('');
+                }}
+                onBlur={() => setTouched(t => ({ ...t, password: true }))}
+                aria-invalid={Boolean(passwordError)}
+                aria-describedby={passwordError ? 'auth-password-error' : undefined}
+                className={passwordError ? 'input-invalid' : ''}
+                style={{ paddingRight: '3rem' }}
+              />
+              <button
+                type="button"
+                onClick={() => setShowPassword(!showPassword)}
+                style={{
+                  position: 'absolute',
+                  right: '10px',
+                  top: '50%',
+                  transform: 'translateY(-50%)',
+                  background: 'none',
+                  border: 'none',
+                  cursor: 'pointer',
+                  color: 'var(--csu-gold)',
+                  fontSize: '0.85rem',
+                  fontWeight: 'bold'
+                }}
+              >
+                {showPassword ? 'Hide' : 'Show'}
+              </button>
+            </div>
+            {passwordError && (
+              <p className="field-error" id="auth-password-error">
+                {passwordError}
+              </p>
+            )}
+            {isSignUp && !passwordError && (
+              <p className="field-hint">Use at least 8 characters.</p>
+            )}
+          </div>
 
-          <input
-            id="email"
-            type="email"
-            className={errors.email ? 'input-error' : ''}
-            placeholder="e.g. john.doe@carsu.edu.ph"
-            value={email}
-            onChange={(e) => setEmail(e.target.value)}
-            autoComplete="email"
-          />
-
-          {errors.email && (
-            <p className="field-msg">⚠ {errors.email}</p>
+          {formError && (
+            <p className="auth-message auth-message-error" role="alert">
+              {formError}
+            </p>
+          )}
+          {successMessage && (
+            <p className="auth-message auth-message-success" role="status">
+              {successMessage}
+            </p>
           )}
 
-          {/* Password input field */}
-          <label className="field-label" htmlFor="password">
-            Password
-          </label>
-
-          <input
-            id="password"
-            type="password"
-            className={errors.password ? 'input-error' : ''}
-            placeholder={isSignUp ? 'At least 6 characters' : 'Your password'}
-            value={password}
-            onChange={(e) => setPassword(e.target.value)}
-            autoComplete={isSignUp ? 'new-password' : 'current-password'}
-          />
-
-          {errors.password && (
-            <p className="field-msg">⚠ {errors.password}</p>
-          )}
-
-          {/* Submit button */}
-          <button type="submit" className="btn-primary btn-block" disabled={submitting}>
-            {submitting ? 'Please wait…' : isSignUp ? 'Sign Up' : 'Log In'}
+          <button
+            type="submit"
+            className="btn btn-primary"
+            style={{ width: '100%', marginTop: '1rem' }}
+            disabled={busy}
+          >
+            {busy ? 'Please wait...' : isSignUp ? 'Sign Up' : 'Log In'}
           </button>
-
         </form>
 
-        {errors.form && (
-          <p className="alert alert-error">⚠ {errors.form}</p>
-        )}
-
-        {/* Switches between Login and Sign Up */}
-        <button type="button" className="link-btn" onClick={switchMode}>
+        <p
+          style={{
+            cursor: 'pointer',
+            color: 'var(--text-muted)',
+            marginTop: '1.5rem',
+            fontSize: '0.9rem'
+          }}
+          onClick={() => {
+            setIsSignUp(!isSignUp);
+            setTouched({});
+            setSubmitted(false);
+            setFormError('');
+            setSuccessMessage('');
+            setEmailErrorOverride('');
+          }}
+        >
           {isSignUp ? 'Already have an account? Log In' : 'Need an account? Sign Up'}
-        </button>
-
+        </p>
       </div>
     </div>
   );

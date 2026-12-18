@@ -1,645 +1,173 @@
-/* ROOT STYLES - Sets the default font, text appearance, and background of the website. */
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap');
+
 :root {
-  font-family: Inter, system-ui, Avenir, Helvetica, Arial, sans-serif;
-  line-height: 1.5;
-  font-weight: 400;
-  color-scheme: light dark;
-  color: rgba(255, 255, 255, 0.87);
-  background-color: #242424;
+  --csu-green: #0a4d1f;
+  --csu-gold: #F4B400;
+  --text: #e9f7ee;
+  --text-muted: #a3b8a9;
+  --bg-dark: #041208;
+  --glass-bg: rgba(255, 255, 255, 0.05);
+  --glass-border: rgba(255, 255, 255, 0.1);
+  --radius-lg: 24px;
+  --radius-md: 16px;
 }
 
-/* BOX SIZING */
-*, *::before, *::after {
-  box-sizing: border-box;
-}
-
-/* HTML SETTINGS - Prevents mobile browsers from automatically changing text sizes. */
-html {
-  -webkit-text-size-adjust: 100%;
-}
-
-/* BODY */
+* { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Inter', sans-serif; }
 body {
-  margin: 0;
-  min-width: 320px;
+  background: linear-gradient(135deg, var(--bg-dark) 0%, var(--csu-green) 100%);
+  background-attachment: fixed;
+  color: var(--text);
   min-height: 100vh;
-  overflow-x: hidden;
 }
+h1, h2, h3 { font-family: 'Plus Jakarta Sans', sans-serif; color: #fff; }
+a { color: var(--csu-gold); text-decoration: none; transition: 0.2s; cursor: pointer; }
+
+.liquid-bg { position: fixed; inset: 0; z-index: -1; overflow: hidden; pointer-events: none; }
+.liquid-blob { position: absolute; border-radius: 50%; filter: blur(80px); opacity: 0.4; }
+.liquid-blob.b1 { width: 400px; height: 400px; background: #F4B400; top: -100px; left: -100px; animation: drift 20s infinite alternate; }
+.liquid-blob.b2 { width: 500px; height: 500px; background: #34d399; top: 40%; right: -150px; animation: drift 25s infinite alternate-reverse; }
+.liquid-blob.b3 { width: 300px; height: 300px; background: #38bdf8; bottom: -50px; left: 20%; animation: drift 22s infinite alternate; }
+@keyframes drift { 0% { transform: translate(0, 0) scale(1); } 100% { transform: translate(100px, 150px) scale(1.2); } }
+
+.glass { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5); border-radius: var(--radius-lg); }
+
+.navbar { 
+  background: rgba(4, 18, 8, 0.6); backdrop-filter: blur(16px); padding: 1rem 1.5rem; 
+  display: flex; justify-content: space-between; align-items: center; 
+  border-radius: var(--radius-lg); flex-wrap: wrap; gap: 15px;
+}
+.nav-brand { display: flex; align-items: center; gap: 10px; font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.1rem; color: #fff; }
+.nav-links { display: flex; gap: 1.5rem; align-items: center; flex-wrap: wrap; }
+.nav-links a { color: #fff; font-weight: 500; font-size: 0.95rem; }
+.nav-links a.active, .nav-links a:hover { color: var(--csu-gold); }
+.nav-user { display: flex; align-items: center; gap: 10px; }
+.nav-user span { color: var(--text-muted); font-size: 0.85rem; min-width: 0; overflow-wrap: anywhere; }
+
+.btn { padding: 0.8rem 1.5rem; border-radius: 12px; border: none; cursor: pointer; font-weight: 700; font-size: 0.95rem; transition: 0.3s; display: inline-flex; align-items: center; justify-content: center; }
+.btn-primary { background: var(--csu-gold); color: var(--bg-dark); }
+.btn-primary:hover { background: #ffc107; transform: translateY(-2px); }
+.btn-secondary { background: rgba(255, 255, 255, 0.1); color: white; border: 1px solid var(--glass-border); }
+.btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+.btn-sm { padding: 0.5rem 1rem; font-size: 0.85rem; }
+.btn-danger { background: rgba(239, 68, 68, 0.2); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.5); }
+
+.form-group { margin-bottom: 1.2rem; }
+label { display: block; margin-bottom: 0.5rem; font-size: 0.9rem; color: var(--text-muted); font-weight: 500; text-align: left; }
+input, select, textarea { width: 100%; padding: 0.85rem 1rem; border-radius: 10px; background: rgba(0, 0, 0, 0.4) !important; border: 1px solid rgba(255, 255, 255, 0.15) !important; color: #fff !important; font-size: 1rem; outline: none; }
+input:focus, select:focus, textarea:focus { border-color: var(--csu-gold) !important; }
+.input-invalid { border-color: #f87171 !important; }
+.field-error { margin-top: .4rem; color: #fca5a5; font-size: .82rem; text-align: left; }
+.field-hint { margin-top: .4rem; color: var(--text-muted); font-size: .8rem; text-align: left; }
+.auth-message { margin: .75rem 0; font-size: .85rem; text-align: left; }
+.auth-message-error { color: #fca5a5; }
+.auth-message-success { color: #86efac; }
+
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr)); gap: clamp(.85rem, 2vw, 1.5rem); }
+.card { background: var(--glass-bg); backdrop-filter: blur(20px); border: 1px solid var(--glass-border); border-radius: var(--radius-md); overflow: hidden; transition: transform 0.3s; }
+.card:hover { transform: translateY(-5px); }
+.card img { display: block; width: 100%; aspect-ratio: 16 / 10; object-fit: cover; }
+.card-content { display: flex; flex-direction: column; min-width: 0; padding: clamp(1rem, 3vw, 1.5rem); }
+.card-content p { overflow-wrap: anywhere; }
+.edit-modal-overlay { position: fixed; inset: 0; z-index: 1100; display: flex; align-items: center; justify-content: center; overflow-y: auto; padding: max(1rem, env(safe-area-inset-top)) 1rem max(1rem, env(safe-area-inset-bottom)); background: rgba(0, 0, 0, .78); }
+.edit-modal-card { width: min(100%, 500px); padding: clamp(.85rem, 3vw, 1.25rem); }
+.claim-modal-card { width: min(100%, 480px); padding: clamp(1rem, 4vw, 1.5rem); }
+.claim-modal-card h3 { margin-bottom: .6rem; }
+.claim-modal-card > p { margin-bottom: 1rem; color: var(--text-muted); }
+.claim-modal-card textarea { min-height: 6rem; resize: vertical; }
+.claim-proof-label { display: block; margin: .8rem 0 .35rem; color: var(--text-muted); font-size: .88rem; }
+.claim-modal-card input[type="file"] { padding: .55rem; font-size: .85rem; }
+.claim-proof-selected { margin-top: .35rem; color: var(--text-muted); font-size: .8rem; overflow-wrap: anywhere; }
+.claim-proof-preview { display: block; width: min(100%, 220px); max-height: 150px; margin: .5rem 0; border-radius: 10px; object-fit: cover; }
+.claim-answer-bubble { width: 100%; min-width: 0; margin: .55rem 0; padding: .75rem 1rem; border: 1px solid rgba(255,255,255,.12); border-radius: 16px 16px 16px 4px; background: rgba(255,255,255,.1); overflow-wrap: anywhere; }
+.claim-answer-bubble strong { display: block; margin-bottom: .25rem; color: var(--text-muted); font-size: .78rem; }
+.claim-answer-bubble p { margin: 0; }
+.claim-answer-bubble .claim-proof-preview { margin-bottom: 0; }
+.claim-review-actions { display: flex; align-items: center; justify-content: flex-end; gap: .4rem; margin-top: .65rem; }
+.edit-modal-title { margin-bottom: .75rem; }
+.edit-item-form .form-group { margin-bottom: .55rem; }
+.edit-item-form label { margin-bottom: .25rem; }
+.edit-item-form input, .edit-item-form select, .edit-item-form textarea { padding: .65rem .8rem; }
+.edit-item-form textarea { min-height: 4.5rem; max-height: 7rem; resize: vertical; }
+.edit-form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .75rem; }
+.edit-modal-actions { display: flex; gap: .75rem; margin-top: .8rem; }
+.chat-modal-overlay { position: fixed; inset: 0; z-index: 1200; display: flex; align-items: center; justify-content: center; padding: 1rem; background: rgba(0, 0, 0, .8); }
+.chat-modal-card { width: min(100%, 660px); height: min(665px, 80dvh); display: flex; flex-direction: column; padding: clamp(1rem, 4vw, 1.5rem); }
+.chat-composer { display: flex; align-items: center; gap: .6rem; margin: 0; }
+.chat-composer > input[type="text"] { min-width: 0; flex: 1; }
+.chat-image-button { position: relative; display: grid; place-items: center; flex: 0 0 44px; height: 44px; border: 1px solid var(--glass-border); border-radius: 10px; background: rgba(255,255,255,.08); color: white; font-size: 1.2rem; cursor: pointer; }
+.chat-image-button input { display: none; }
+.chat-image-button.disabled { opacity: .45; cursor: not-allowed; }
+.chat-attachment-name { margin-top: .4rem; color: var(--text-muted); font-size: .78rem; overflow-wrap: anywhere; }
+.chat-attachment-name button { margin-left: .4rem; border: 0; background: transparent; color: var(--csu-gold); cursor: pointer; }
+.chat-message-image { display: block; width: min(100%, 240px); max-height: 200px; margin-top: .4rem; border-radius: 8px; object-fit: cover; }
+.report-card { width: min(100%, 600px); margin: 0 auto; padding: clamp(1rem, 5vw, 2rem); }
+.report-two-column { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.report-error { margin: 0 0 1rem; padding: .8rem 1rem; border: 1px solid rgba(248, 113, 113, .45); border-radius: 12px; background: rgba(127, 29, 29, .22); color: #fecaca; font-size: .9rem; }
+
+.stat-card { padding: 1.5rem; text-align: center; background: rgba(255, 255, 255, 0.03); border: 1px solid var(--glass-border); border-radius: var(--radius-md); }
+.stat-value { font-family: 'Plus Jakarta Sans', sans-serif; font-size: 2.5rem; font-weight: 800; color: var(--csu-gold); }
+.stat-label { font-size: 0.9rem; color: var(--text-muted); text-transform: uppercase; }
+
+.badge { padding: 4px 10px; border-radius: 20px; font-size: 12px; font-weight: bold; text-transform: uppercase; }
+.badge-lost { background: rgba(239, 68, 68, 0.2); color: #ef4444; }
+.badge-found { background: rgba(16, 185, 129, 0.2); color: #10b981; }
+.badge-returned { background: rgba(59, 130, 246, 0.2); color: #3b82f6; }
+
+.console-logs { background: #000; color: #10b981; padding: 15px; border-radius: 8px; margin-top: 20px; min-height: 150px; font-family: monospace; overflow-y: auto; }
+
+.notification-trigger { position: relative; min-width: 54px; min-height: 48px; font-size: 1.1rem; }
+.notification-trigger sup { position: absolute; top: -6px; right: -6px; min-width: 20px; height: 20px; padding: 2px 5px; border-radius: 12px; background: #ef4444; color: white; font-size: 11px; line-height: 16px; }
+.notification-overlay { position: fixed; inset: 0; z-index: 3000; display: flex; justify-content: center; align-items: flex-start; padding: 12vh 1rem 2rem; background: rgba(0, 8, 3, .68); backdrop-filter: blur(8px); }
+.notification-panel { width: min(560px, 100%); max-height: 76vh; display: flex; flex-direction: column; overflow: hidden; background: rgba(8, 37, 20, .97); border-color: rgba(244, 180, 0, .35); box-shadow: 0 28px 80px rgba(0,0,0,.6); }
+.notification-header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 1.4rem; border-bottom: 1px solid var(--glass-border); }
+.notification-header h2 { font-size: 1.25rem; margin-bottom: .25rem; }
+.notification-header p, .notification-empty { color: var(--text-muted); font-size: .9rem; }
+.notification-mark-all { align-self: flex-end; margin: .65rem 1rem; background: none; border: 0; color: var(--csu-gold); font-weight: 600; cursor: pointer; }
+.notification-list { overflow-y: auto; padding: 0 .75rem .75rem; }
+.notification-item { display: flex; align-items: flex-start; gap: .85rem; width: 100%; padding: 1rem; border: 0; border-bottom: 1px solid var(--glass-border); border-radius: 10px; background: transparent; color: var(--text); text-align: left; cursor: pointer; }
+.notification-item:hover, .notification-item.unread { background: rgba(244, 180, 0, .1); }
+.notification-item > span:nth-child(2) { display: grid; gap: .3rem; flex: 1; }
+.notification-item > span:nth-child(2) > span { color: #d6e5da; font-size: .92rem; }
+.notification-item small { color: var(--text-muted); font-size: .75rem; }
+.notification-item i { width: 9px; height: 9px; flex: 0 0 auto; margin-top: .4rem; border-radius: 50%; background: var(--csu-gold); }
+.notification-icon { display: grid; place-items: center; width: 38px; height: 38px; flex: 0 0 auto; border-radius: 50%; background: rgba(255,255,255,.08); }
+.notification-empty { padding: 2rem 1rem; text-align: center; }
+.feedback-overlay { position: fixed; inset: 0; z-index: 2500; display: grid; place-items: center; padding: 1rem; background: rgba(0, 8, 3, .68); backdrop-filter: blur(6px); }
+.feedback-card { width: min(100%, 360px); padding: 1.75rem; text-align: center; background: rgba(8, 37, 20, .98); }
+.feedback-card h3 { margin: .75rem 0 .4rem; }
+.feedback-card p { margin-bottom: 1.25rem; color: var(--text-muted); }
+.feedback-card .btn { width: 100%; }
+.confirm-actions { display: flex; gap: .75rem; }
+.feedback-card .confirm-actions .btn { flex: 1; width: auto; }
+.feedback-check { display: grid; place-items: center; width: 46px; height: 46px; margin: 0 auto; border-radius: 50%; background: rgba(16, 185, 129, .2); color: #34d399; font-size: 1.5rem; font-weight: 800; }
 
-/* ROOT CONTAINER - Controls the main React application width and spacing. */
-#root {
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 2rem;
-  width: 100%;
-}
-
-/* PARA MA CENTER ANG AUTH NA CONTAINER */
-#root:has(.auth-wrap) {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  align-items: center;
-}
-
-/* IMAGE DESIGN - Makes images responsive and prevents them from exceeding their containers. */
-img {
-  max-width: 100%;
-  height: auto;
-}
-
-/* TEXT WRAPPING */
-h1, h2, h3, p, span {
-  overflow-wrap: anywhere; /* Breaks long words and moves them to the next line when needed. */
-}
-
-/* BUTTON DEFAULT STYLE - Sets the common appearance of all buttons. */
-button {
-  border-radius: 8px;
-  border: 1px solid transparent;
-  padding: 0.6em 1.2em;
-  font-size: 1em;
-  font-weight: 500;
-  background-color: #1a1a1a;
-  color: inherit;
-  cursor: pointer;
-  transition: border-color 0.25s; /* Smoothly changes the border color when interacting with the button. */
-}
-
-/* BUTTON HOVER - Changes the button border when the mouse points at it. */
-button:hover {
-  border-color: #646cff;
-}
-
-/* DISABLED BUTTON - Changes the appearance of buttons that cannot be clicked. */
-button:disabled {
-  opacity: 0.5;
-  cursor: not-allowed;
-}
-
-/* FORM INPUTS */
-input, textarea, select {
-  padding: 0.6em 1.2em;
-  border-radius: 8px;
-  border: 1px solid #444;
-  background: #1a1a1a;
-  color: white;
-  margin-bottom: 10px;
-  width: 100%;
-  font: inherit;
-  font-size: 16px; 
-  min-height: 44px;
-}
-
-/* TEXT AREA */
-textarea {
-  resize: vertical;
-}
-
-/* NAVIGATION BUTTON */
-.nav-btn {
-  background: #333;
-  margin-right: 10px;
-}
-
-/* ACTIVE NAVIGATION - Highlights the currently selected navigation button. */
-.nav-btn.active {
-  background: #646cff;
-}
-
-/* CARD - Creates a dark container for grouped content. */
-.card {
-  background: #1a1a1a;
-  padding: 2rem;
-  border-radius: 12px;
-  border: 1px solid #333;
-  margin-top: 20px;
-}
-
-/* LAYOUT - Centers the main application content and limits its width. */
-.app-shell {
-  max-width: 1100px;
-  margin: 0 auto;
-}
-
-/* LOADING - Styles the loading message when the loading */
-.loading {
-  text-align: center;
-  padding: 3rem 0;
-}
-
-/* APP HEADER styles */
-.app-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 1rem;
-  border-bottom: 1px solid #333;
-  padding-bottom: 1rem;
-}
-
-/* HEADER TITLE */
-.app-header h1 {
-  margin: 0;
-  font-size: 1.6rem;
-}
-
-/* USER BOX - Arranges the user's email and logout button side by side. */
-.user-box {
-  display: flex;
-  align-items: center;
-  gap: 1rem;
-  min-width: 0; /* Allows the container to shrink and prevents content overflow. */
-}
-
-/* USER TEXT - Prevents long email addresses from overflowing the header. */
-.user-box .muted {
-  overflow: hidden;
-  text-overflow: ellipsis; /* Displays three dots (...) when the text is too long. */
-  white-space: nowrap; /* Keeps the email on one line. */
-  max-width: 260px;
-}
-
-/* APP NAVIGATION - Arranges navigation buttons horizontally with spacing. */
-.app-nav {
-  margin-top: 1.5rem;
-  display: flex;
-  flex-wrap: wrap; /* Allows navigation buttons to move to another line when needed. */
-  gap: 8px;
-}
-
-/* NAVIGATION SPACING - Removes extra spacing between navigation buttons. */
-.app-nav .nav-btn {
-  margin-right: 0;
-}
-
-/* SECTION HEADER - Arranges section titles and other content in a row. */
-.section-head {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  flex-wrap: wrap;
-}
-
-/* SECTION TITLE - Removes the default spacing around section headings. */
-.section-head h2,
-.section-head h3 {
-  margin: 0;
-}
-
-/* MUTED TEXT - Styles secondary or less important text. */
-.muted {
-  color: #999;
-}
-
-/* AUTHENTICATION - Controls the layout of login and registration forms. */
-.auth-wrap {
-  width: 100%;
-  max-width: 360px;
-  margin: 0 auto;
-  text-align: center;
-}
-
-/* AUTH HEADING - Removes the default spacing around authentication headings. */
-.auth-wrap h2 {
-  margin-bottom: 15px;
-  margin-top: 10px;
-}
-
-.logo {
-  width: 60px;
-  height: 60px;
-  border-radius: 50%;
-  object-fit: cover;
-  display: block;
-  margin: 0 auto 15px;
-  color: #646cff;
-  background-color: white;
-}
-
-.logo {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-  background-color: white;
-}
-
-.logo1 {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  min-width: 0;
-}
-
-.field-label {
-  display: block;
-  text-align: left;
-  font-size: 0.85rem;
-  color: #bbb;
-  margin-bottom: 4px;
-}
-
-/* PRIMARY BUTTON - Styles main action buttons such as Login and Register. */
-.btn-primary {
-  background: #646cff;
-  color: white;
-}
-
-/* SECONDARY BUTTON - Styles buttons used for secondary actions. */
-.btn-secondary {
-  background: #333;
-}
-
-/* BLOCK BUTTON - Makes a button occupy the full available width. */
-.btn-block {
-  width: 100%;
-  margin-top: 20px;
-}
-
-/* LINK BUTTON - Makes a button look like a text link. */
-.link-btn {
-  background: none;
-  color: #8b91ff;
-  padding: 0;
-  margin-top: 1rem;
-}
-
-/* LINK HOVER - Underlines the link when the mouse points at it. */
-.link-btn:hover {
-  border-color: transparent;
-  text-decoration: underline;
-}
-
-/* ALERT - Sets the general appearance of notification messages. */
-.alert {
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  text-align: left;
-  font-size: 0.9rem;
-}
-
-/* ERROR ALERT - Displays error messages using red colors. */
-.alert-error {
-  background: rgba(255, 80, 80, 0.12);
-  border: 1px solid #a33;
-  color: #ff9b9b;
-}
-
-/* INFO ALERT - Displays informational messages using purple-blue colors. */
-.alert-info {
-  background: rgba(100, 108, 255, 0.12);
-  border: 1px solid #4a50c0;
-  color: #b9bdff;
-}
-
-/* FIELD MESSAGE - Styles validation messages displayed below form fields. */
-.field-msg {
-  color: #ff9b9b;
-  font-size: 0.85rem;
-  text-align: left;
-  margin: 4px 0 10px;
-}
-
-/* INPUT ERROR - Highlights an invalid input field with a red border. */
-.input-error {
-  border-color: #a33 !important; /* Forces the red border to override conflicting styles. */
-}
-
-/* WIREFRAME BOX - Creates a dashed container for wireframe content. */
-.wf-box {
-  border: 2px dashed #444;
-  border-radius: 10px;
-  padding: 1.25rem;
-  margin: 1.25rem 0;
-}
-
-/* WIREFRAME PLACEHOLDER - Centers placeholder text inside an empty area. */
-.wf-placeholder {
-  text-align: center;
-  color: #777;
-  min-height: 120px;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-}
-
-/* WIREFRAME IMAGE - Creates a striped background to represent an image placeholder. */
-.wf-image {
-  background: repeating-linear-gradient(
-    45deg,
-    #222,
-    #222 10px,
-    #2a2a2a 10px,
-    #2a2a2a 20px
-  );
-  color: #777;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  min-height: 120px;
-  border-radius: 8px;
-}
-
-/* WIREFRAME UPLOAD - Creates a dashed area representing a file upload section. */
-.wf-upload {
-  border: 2px dashed #444;
-  margin-bottom: 10px;
-  min-height: 90px;
-}
-
-/* DASHBOARD STAT GRID - Arranges dashboard statistics into responsive columns. */
-.stat-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); /* Automatically adjusts the number of columns based on available space. */
-  gap: 12px;
-  margin-top: 1.25rem;
-}
-
-/* STAT CARD - Creates the container for each dashboard statistic. */
-.stat-card {
-  border: 2px dashed #444;
-  border-radius: 10px;
-  padding: 1rem;
-  text-align: center;
-}
-
-/* STAT VALUE - Makes statistic numbers larger and bolder. */
-.stat-value {
-  font-size: 2rem;
-  font-weight: 700;
-}
-
-/* STAT LABEL - Styles the description displayed below a statistic number. */
-.stat-label {
-  color: #999;
-  font-size: 0.85rem;
-}
-
-/* RECENT LIST - Removes default bullets and spacing from the recent records list. */
-.recent-list {
-  list-style: none;
-  padding: 0;
-  margin: 1rem 0 0;
-}
-
-/* RECENT LIST ITEMS - Arranges each record's content on opposite sides. */
-.recent-list li {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  padding: 0.6rem 0;
-  border-bottom: 1px solid #2c2c2c;
-}
-
-/* RECORD TOOLBAR - Arranges search fields and filters in a flexible row. */
-.toolbar {
-  display: flex;
-  gap: 10px;
-  margin-top: 1.25rem;
-  flex-wrap: wrap;
-}
-
-/* TOOLBAR INPUT - Allows the search input to grow and use available space. */
-.toolbar input {
-  flex: 1 1 240px; /* Allows the input to grow or shrink with a base width of 240px. */
-}
-
-/* TOOLBAR SELECT - Controls the width of the category or status dropdown. */
-.toolbar select {
-  flex: 0 1 180px;
-  width: auto;
-}
-
-/* ITEM GRID - Arranges lost and found item cards into responsive columns. */
-.item-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(240px, 1fr)); /* Automatically creates columns based on available space. */
-  gap: 14px;
-  margin-top: 0.5rem;
-}
-
-/* ITEM CARD - Creates the main container for each lost or found record. */
-.item-card {
-  border: 1px solid #333;
-  border-radius: 10px;
-  overflow: hidden; /* Prevents images and other content from extending outside the card. */
-  background: #202020;
-}
-
-/* ITEM IMAGE - Removes rounded corners from images inside item cards. */
-.item-card .wf-image {
-  border-radius: 0;
-}
-
-/* ITEM BODY - Adds internal spacing around the item details. */
-.item-body {
-  padding: 1rem;
-}
-
-/* ITEM TITLE - Sets the font size of item titles. */
-.item-body h3 {
-  font-size: 1.05rem;
-}
-
-/* ITEM FOOTER - Arranges item details and action buttons. */
-.item-footer {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 8px;
-  flex-wrap: wrap;
-}
-
-/* FORM ACTIONS - Arranges form action buttons such as Save and Cancel. */
-.form-actions {
-  display: flex;
-  justify-content: flex-end;
-  gap: 10px;
-  margin-top: 0.5rem;
-  flex-wrap: wrap;
-}
-
-/* RECENT LIST SPACING - Adds space between elements inside each recent record. */
-.recent-list li {
-  gap: 10px;
-}
-
-/* BADGES - Styles small labels used to display item statuses. */
-.badge {
-  display: inline-block;
-  padding: 2px 10px;
-  border-radius: 999px; /* Creates fully rounded, pill-shaped badges. */
-  font-size: 0.75rem;
-  text-transform: capitalize;
-  border: 1px solid #444;
-}
-
-/* PLACEHOLDER BADGE - Styles badges used as placeholders. */
-.badge-placeholder {
-  border-style: dashed;
-  color: #999;
-  text-transform: none;
-}
-
-/* OPEN BADGE - Uses green colors to represent open items. */
-.badge-open {
-  background: rgba(80, 200, 120, 0.15);
-  color: #7ddc9c;
-  border-color: #2f7a4a;
-}
-
-/* CLAIMED BADGE - Uses yellow colors to represent claimed items. */
-.badge-claimed {
-  background: rgba(255, 190, 70, 0.15);
-  color: #ffcf73;
-  border-color: #8a6a20;
-}
-
-/* RETURNED BADGE - Uses purple-blue colors to represent returned items. */
-.badge-returned {
-  background: rgba(100, 108, 255, 0.15);
-  color: #b9bdff;
-  border-color: #4a50c0;
-}
-
-/* RESPONSIVE DESIGN - Adjusts the website layout depending on the screen size. */
-
-/* LARGE DESKTOP - Gives item cards more space on screens wider than 1200px. */
-@media (min-width: 1200px) {
-  .item-grid {
-    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
-  }
-}
-
-/* TABLET - Adjusts spacing, text sizes, and dashboard columns on screens 768px or smaller. */
 @media (max-width: 768px) {
-  #root {
-    padding: 1.25rem;
-  }
-
-  .card {
-    padding: 1.25rem;
-  }
-
-  .app-header h1 {
-    font-size: 1.35rem;
-  }
-
-  .stat-grid {
-    grid-template-columns: repeat(2, 1fr); /* Displays dashboard statistics in two equal columns. */
-  }
-
-  .stat-value {
-    font-size: 1.6rem;
-  }
+  .navbar { flex-direction: column; padding: 1rem; text-align: center; }
+  .nav-brand { justify-content: center; font-size: 1.2rem; }
+  .nav-links { justify-content: center; width: 100%; gap: 1rem; }
+  .nav-user { width: 100%; justify-content: space-between; border-top: 1px solid var(--glass-border); padding-top: 10px; margin-top: 5px; }
+  
+  .grid { grid-template-columns: minmax(0, 1fr); }
+  .report-two-column { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .stat-grid { grid-template-columns: 1fr 1fr !important; } /* 2x2 for stats */
+  
+  .edit-modal-overlay { align-items: center; }
+  .edit-modal-card { border-radius: 18px; }
+  .chat-modal-overlay { padding: .75rem; }
+  .chat-modal-card { height: 82dvh; }
 }
 
-/* PHONE - Adjusts the website layout for screens 480px wide or smaller. */
-@media (max-width: 480px) {
-  #root {
-    padding: 0.75rem;
-  }
+@media (max-width: 400px) {
+  .navbar { border-radius: 16px; }
+  .nav-user { flex-wrap: wrap; justify-content: center; }
+  .btn { padding: .7rem 1rem; }
+  .card-content { padding: .9rem; }
+  .edit-modal-overlay { padding: .5rem; }
+  .edit-modal-card { padding: .85rem; }
+  .edit-item-form select { font-size: .88rem; }
+  .chat-modal-card { height: 86dvh; }
+}
 
-  .card {
-    padding: 1rem;
-    border-radius: 10px;
-    margin-top: 12px;
-  }
-
-  .wf-box {
-    padding: 0.9rem;
-    margin: 1rem 0;
-  }
-
-  /* MOBILE HEADER - Places the title above the user information. */
-  .app-header {
-    flex-direction: column;
-    align-items: stretch;
-    gap: 0.5rem;
-  }
-
-  .app-header h1 {
-    font-size: 1.2rem;
-  }
-
-  .user-box {
-    justify-content: space-between;
-  }
-
-  .user-box .muted {
-    max-width: none;
-    flex: 1;
-    font-size: 0.85rem;
-  }
-
-  /* MOBILE NAVIGATION - Makes navigation tabs fit evenly in one row. */
-  .app-nav {
-    margin-top: 1rem;
-    flex-wrap: nowrap;
-    gap: 6px;
-  }
-
-  .app-nav .nav-btn {
-    flex: 1; /* Makes all navigation buttons share the available width equally. */
-    padding: 0.6em 0.4em;
-    font-size: 0.85rem;
-    white-space: nowrap;
-  }
-
-  .section-head h2 {
-    font-size: 1.25rem;
-  }
-
-  .stat-grid {
-    gap: 8px;
-  }
-
-  .stat-card {
-    padding: 0.75rem 0.5rem;
-  }
-
-  .stat-value {
-    font-size: 1.4rem;
-  }
-
-  /* MOBILE SEARCH AND FILTER - Stacks search and filter fields vertically. */
-  .toolbar {
-    flex-direction: column;
-    gap: 0;
-  }
-
-  .toolbar input,
-  .toolbar select {
-    flex: none;
-    width: 100%;
-  }
-
-  .item-grid {
-    grid-template-columns: 1fr; /* Displays item cards in a single column on phones. */
-  }
-
-  /* MOBILE FORM ACTIONS - Stacks action buttons vertically in reverse order. */
-  .form-actions {
-    flex-direction: column-reverse;
-  }
-
-  .form-actions button {
-    width: 100%;
-  }
-
-  section > .btn-primary {
-    width: 100%;
-  }
-
-  button {
-    min-height: 44px; /* Makes buttons easier to tap on mobile screens. */
-  }
-
-  .link-btn {
-    min-height: auto;
-  }
+@media (max-width: 520px) {
+  .claim-review-actions { flex-wrap: wrap; }
 }

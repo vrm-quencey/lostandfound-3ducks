@@ -1,111 +1,47 @@
-# Architecture Documentation
+# Architecture — CSU Lost & Found (IT 109)
 
-## 1. Architecture Choice
+## Chosen architecture
+Monolithic React + Vite single-page app with a Service Layer; Supabase as backend.
 
-### Architecture Type: Monolithic
+## Diagram
+[ React UI: pages/components ]
+        │
+        ▼
+[ Service Layer: src/services ]
+  rest.js     → items CRUD, claims, item_contacts, storage uploads
+  rpc.js      → get_stats()
+  graphql.js  → itemsCollection query
+  chat.js     → messages + chat-images storage
+        │
+        ▼
+[ Supabase Backend ]
+  Auth (JWT) | PostgREST | GraphQL | Storage | Realtime | Edge Functions
+        │
+        ▼
+[ PostgreSQL ]
+  tables: items, claims, item_contacts, messages, notifications
+  RLS policies + triggers (notify_claim, notify_message,
+  prevent_duplicate_item_report, sync_approved_claim)
+        │
+        └─ Database Webhooks on items/claims INSERT
+                  ▼
+           Edge Function on-new-record
+                  ▼
+             Resend Email API
 
-The CSU Lost & Found System uses a Monolithic Architecture.
+## Why this choice
+A campus Lost & Found needs close coupling between auth, records, images, chat and email.
+A monolith with a service layer is easy to deploy, one codebase, clear boundaries.
+Services centralize integrations and keep UI free of direct DB calls.
 
-This architecture fits the system because:
+## Trade-off accepted
+Simplicity and fast iteration over independent scaling/isolation of microservices.
 
-- The application is small and focused on a single purpose.
-- Frontend and backend functionality are closely related.
-- Development and deployment are simpler for a student project.
-- Supabase already provides authentication, database, and API services in one platform.
-
----
-
-## 2. System Architecture Diagram
-
-```text
-+---------------------+
-|   Users (Students)  |
-+----------+----------+
-           |
-           v
-+---------------------+
-| React + Vite Web App|
-+----------+----------+
-           |
-           v
-+---------------------+
-|      Supabase       |
-| Authentication API |
-| Database API       |
-+----------+----------+
-           |
-           v
-+---------------------+
-| PostgreSQL Database |
-| Lost & Found Data   |
-+---------------------+
-```
-
----
-
-## 3. Main Record
-
-### Lost Item Record
-
-| Field | Description |
-|---------|-------------|
-| id | Unique identifier |
-| item_name | Name of the lost item |
-| description | Item details |
-| location_found | Where the item was found |
-| date_found | Date item was found |
-| status | Lost, Found, Claimed |
-
----
-
-## 4. Users and Roles
-
-### Student
-- Log in to the system
-- Report lost items
-- View lost and found listings
-- Claim matching items
-
-### Administrator
-- Log in to the system
-- Manage item records
-- Verify claims
-- Update item status
-- Remove incorrect entries
-
----
-
-## 5. Track
-
-### Web Track
-
-The project is developed as a Web Application using:
-
-- React
-- Vite
-- Supabase
-
-Users access the system through a web browser on desktop or mobile devices.
-
----
-
-## Project Map
-
-```text
-it109_emfv1
-│
-├── docs
-│   └── architecture.md
-│
-├── src
-│   ├── components
-│   ├── pages
-│   ├── services
-│   └── App.jsx
-│
-├── public
-│
-├── package.json
-├── vite.config.js
-└── README.md
-```
+## Security measures
+- Supabase Auth (JWT, expiry, logout).
+- RLS on items, claims, item_contacts, messages, notifications.
+- `.env` gitignored; `.env.example` placeholders; server keys in Edge secrets.
+- DB CHECK constraints; parameterized PostgREST; React output escaping;
+  Storage MIME/size limits (images only, 5 MB).
+- Webhook requires `x-webhook-secret`, rejects bad calls with 401.
+- Friendly errors; raw errors only in logs; `npm audit` clean.

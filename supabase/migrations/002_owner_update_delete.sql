@@ -4,9 +4,9 @@ DROP POLICY IF EXISTS "Users delete own items" ON items;
 
 CREATE POLICY "Users update own items" ON items
   FOR UPDATE
-  USING (auth.uid() = reporter_id)
-  WITH CHECK (auth.uid() = reporter_id);
+  USING (auth.uid() = user_id)
+  WITH CHECK (auth.uid() = user_id);
 
 CREATE POLICY "Users delete own items" ON items
   FOR DELETE
-  USING (auth.uid() = reporter_id);
+  USING (auth.uid() = user_id);
